@@ -17,7 +17,7 @@
   };
 
   var SESSION_TTL = 12 * 60 * 60 * 1000;
-  var GAME_SCREENS = ['reveal-pass', 'reveal', 'debate', 'vote-pass', 'vote-select', 'tally', 'elimination', 'tie', 'results'];
+  var GAME_SCREENS = ['reveal-pass', 'reveal', 'starter', 'debate', 'vote-pass', 'vote-select', 'tally', 'elimination', 'tie', 'results'];
 
   var ICONS = {
     volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
@@ -184,6 +184,7 @@
     else if (state.screen === 'setup') renderSetup();
     else if (state.screen === 'reveal-pass') renderRevealPass();
     else if (state.screen === 'reveal') renderReveal();
+    else if (state.screen === 'starter') renderStarter();
     else if (state.screen === 'debate') renderDebate();
     else if (state.screen === 'vote-pass') renderVotePass();
     else if (state.screen === 'vote-select') renderVoteSelect();
@@ -891,7 +892,7 @@
       : '<span class="role-badge civil">CIUDADANO</span>';
     var nextBlock = seen
       ? '<button type="button" data-action="next-reveal" class="btn-primary mt-5">' +
-          (game.revealIndex === game.players.length - 1 ? 'EMPEZAR DEBATE' : 'SIGUIENTE JUGADOR') +
+          (game.revealIndex === game.players.length - 1 ? '¿QUIÉN EMPIEZA?' : 'SIGUIENTE JUGADOR') +
         '</button>'
       : '<div class="mt-5 invisible" aria-hidden="true"><button type="button" class="btn-primary" tabindex="-1" style="pointer-events:none">SIGUIENTE JUGADOR</button></div>';
 
@@ -936,6 +937,35 @@
           '</button>' +
         '</div>' +
         nextBlock +
+      '</section>';
+  }
+
+  function renderStarter() {
+    var game = state.game;
+    if (!game) return;
+    var alive = game.players.filter(function (p) { return p.alive; });
+    var starter = alive.filter(function (p) { return p.id === game.starterId; })[0];
+    if (!starter) {
+      starter = pick(alive);
+      game.starterId = starter ? starter.id : null;
+    }
+    if (!starter) return;
+
+    appEl.innerHTML =
+      '<section class="screen screen-fit">' +
+        '<header class="flex items-center justify-between gap-3">' +
+          '<button type="button" data-action="quit" class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">Salir</button>' +
+          '<p class="label">Comienza el juego</p>' +
+          soundButton() +
+        '</header>' +
+        '<div class="flex-1 min-h-0 flex flex-col items-center justify-center py-2 text-center">' +
+          '<div class="starter-mark">' + ICONS.play + '</div>' +
+          '<p class="text-[10px] uppercase tracking-[0.3em] text-slate-500 mt-4">Empieza el debate</p>' +
+          '<div class="h-20 w-20 rounded-3xl grid place-items-center font-display text-2xl font-black text-[#061018] mt-3" style="background:linear-gradient(135deg,#22d3ee,#a3e635);box-shadow:0 0 40px -10px rgba(34,211,238,.8)">' + initials(starter.name) + '</div>' +
+          '<h2 class="font-display text-[clamp(36px,11vw,54px)] font-bold text-white mt-3 mb-2 text-center break-words max-w-full leading-[1.05]">' + escapeHtml(starter.name) + '</h2>' +
+          '<p class="text-[13px] text-slate-400 max-w-[280px]">' + escapeHtml(starter.name) + ' abre el debate con la primera pista. Después, seguid el turno en el sentido de las agujas del reloj.</p>' +
+        '</div>' +
+        '<button type="button" data-action="begin-debate" class="btn-primary w-full mb-2">EMPEZAR DEBATE</button>' +
       '</section>';
   }
 
@@ -1318,6 +1348,7 @@
       mode: setup.mode,
       round: 1,
       revealIndex: 0,
+      starterId: null,
       votes: {},
       voteTurn: 0,
       voteChoice: null,
@@ -1341,6 +1372,16 @@
     game.accusation = null;
     game.timer = makeTimer(game.debateTime);
     setScreen('debate');
+  }
+
+  function showStarter() {
+    var game = state.game;
+    if (!game) return;
+    var alive = game.players.filter(function (p) { return p.alive; });
+    var starter = pick(alive);
+    game.starterId = starter ? starter.id : null;
+    setScreen('starter');
+    Sound.start();
   }
 
   function beginVoting() {
@@ -1761,6 +1802,9 @@
       case 'next-reveal':
         nextReveal();
         break;
+      case 'begin-debate':
+        beginDebate();
+        break;
       case 'confirm-reveal':
         setScreen('reveal');
         break;
@@ -1823,7 +1867,7 @@
       game.revealIndex += 1;
       setScreen('reveal-pass');
     } else {
-      beginDebate();
+      showStarter();
     }
   }
 

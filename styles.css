@@ -289,7 +289,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
 }
 
 .label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -297,7 +297,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
 }
 
 .hint {
-  font-size: 11px;
+  font-size: 13px;
   color: #64748b;
 }
 
@@ -696,6 +696,22 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
   filter: none;
 }
 
+.starter-mark {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  color: #061018;
+  background: linear-gradient(135deg, var(--cyan), var(--lime));
+  box-shadow: 0 0 40px -10px rgba(34, 211, 238, 0.8);
+}
+
+.starter-mark svg {
+  width: 30px;
+  height: 30px;
+}
+
 .role-badge {
   display: inline-flex;
   align-items: center;
@@ -703,7 +719,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
   padding: 6px 13px;
   border-radius: 999px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -741,7 +757,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
     inset 0 0 34px -14px rgba(34, 211, 238, 0.7);
   transition: transform 0.16s ease, box-shadow 0.25s ease, background 0.25s ease;
   font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -963,7 +979,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
   border: 1px solid rgba(34, 211, 238, 0.25);
   background: rgba(34, 211, 238, 0.08);
   color: #a5f3fc;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1157,7 +1173,7 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1337,6 +1353,13 @@ html[data-transition-dir="back"]::view-transition-new(app-screen) {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 99px;
 }
+
+/* Accesibilidad: sube el tamaño mínimo del texto pequeño para que sea legible */
+.text-\[8px\] { font-size: 11px !important; }
+.text-\[9px\] { font-size: 12px !important; }
+.text-\[10px\] { font-size: 12px !important; }
+.text-\[11px\] { font-size: 13px !important; }
+.text-\[12px\] { font-size: 13px !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
